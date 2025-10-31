@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>Tài khoản cá nhân - OcSen Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="Tài khoản, Profile, OcSen Shop">
+    <meta name="description" content="Quản lý tài khoản cá nhân - OcSen Shop">
+
+    <!-- Favicon -->
+    <link th:href="@{/img/favicon.ico}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:wght@600&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link th:href="@{/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+
+    <style>
+        /* Profile Page Styles */
+        .profile-hero {
+            background: linear-gradient(135deg, #ff7eb9, #ff65a3);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff7eb9, #ff65a3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-nav {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-nav .nav-link {
+            color: #495057;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .profile-nav .nav-link.active,
+        .profile-nav .nav-link:hover {
+            background: linear-gradient(135deg, #ff7eb9, #ff65a3);
+            color: white;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #ff7eb9;
+            box-shadow: 0 0 0 0.2rem rgba(255, 126, 185, 0.25);
+        }
+
+        .btn-profile {
+            background: linear-gradient(135deg, #ff7eb9, #ff65a3);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-profile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 126, 185, 0.4);
+            color: white;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #ff7eb9, #ff65a3);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .alert-success-custom {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-danger-custom {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        /* Navbar Styles từ index.html */
+        .shop-logo {
+            display: inline-block;
+            text-transform: uppercase;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .shop-name-main {
+            font-family: 'Pacifico', cursive;
+            color: #ff7eb9;
+            background: #fff0f5;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 3px rgba(255, 182, 193, 0.5);
+        }
+
+        .shop-logo:hover .shop-name-main {
+            transform: scale(1.15);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(255, 182, 193, 0.5);
+        }
+
+        .pastel-bg {
+            background: linear-gradient(90deg, #ffeaf4 0%, #ffd6e8 100%);
+            box-shadow: 0 4px 8px rgba(255, 182, 193, 0.25);
+        }
+
+        .pastel-navbar {
+            background: linear-gradient(90deg, #ffe6ef, #ffd6e8);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(255, 182, 193, 0.15);
+            padding: 12px 0;
+        }
+
+        .navbar-nav .nav-link {
+            color: #d14d72 !important;
+            font-weight: 500;
+            font-size: 1.05rem;
+            padding: 12px 20px;
+            transition: all 0.25s ease;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active {
+            color: #ff5c8d !important;
+            transform: translateY(-2px);
+        }
+
+        .pastel-btn {
+            background: #ffd6e8;
+            border: none;
+            box-shadow: 0 2px 6px rgba(255, 182, 193, 0.3);
+        }
+
+        .badge-pink {
+            background-color: #ffb6c1;
+            color: white;
+            border-radius: 50%;
+            padding: 4px 6px;
+            font-size: 12px;
+        }
+
+        .text-pink {
+            color: #ff5c8d !important;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Topbar Start -->
+<div class="container-fluid">
+    <div class="row bg-secondary py-1 px-xl-5">
+        <div class="col-lg-6 d-none d-lg-block">
+            <div class="d-inline-flex align-items-center h-100">
+                <a class="text-body mr-3" href="">Về chúng tôi</a>
+                <a class="text-body mr-3" href="">Liên hệ</a>
+                <a class="text-body mr-3" href="">Giúp đỡ</a>
+                <a class="text-body mr-3" href="">FAQs</a>
+            </div>
+        </div>
+        <div class="col-lg-6 text-center text-lg-right">
+            <div class="d-inline-flex align-items-center">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">Tài khoản</button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a class="dropdown-item" href="/profile">Tài khoản của tôi</a>
+                        <a class="dropdown-item" th:href="@{/auth/logout}">Đăng xuất</a>
+                    </div>
+                </div>
+                <div class="btn-group mx-2">
+                    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">VND</button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <button class="dropdown-item" type="button">USD</button>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">VI</button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <button class="dropdown-item" type="button">EN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row align-items-center bg-light py-3 px-xl-5 d-none d-lg-flex">
+        <div class="col-lg-4 text-center">
+            <a href="/" class="shop-logo text-decoration-none">
+                <span class="shop-name-main">OcSen Shop</span>
+            </a>
+        </div>
+        <div class="col-lg-4 col-6 text-left">
+            <form action="/search" method="get" accept-charset="UTF-8">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="q"
+                           placeholder="Tìm kiếm sản phẩm..."
+                           autocomplete="off">
+                    <div class="input-group-append">
+                        <button type="submit" class="input-group-text bg-transparent text-primary border-0">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4 col-6 text-right">
+            <p class="m-0">Liên hệ ngay</p>
+            <h5 class="m-0">+012 345 6789</h5>
+        </div>
+    </div>
+</div>
+<!-- Topbar End -->
+
+<!-- Navbar Start -->
+<div class="container-fluid pastel-bg mb-30">
+    <div class="row px-xl-5">
+        <div class="col-lg-3 d-none d-lg-block">
+            <a class="btn d-flex align-items-center justify-content-between pastel-btn w-100"
+               data-toggle="collapse" href="#navbar-vertical"
+               style="height: 65px; padding: 0 30px;">
+                <h6 class="text-dark m-0"><i class="fa fa-bars mr-2"></i>Danh mục</h6>
+                <i class="fa fa-angle-down text-dark"></i>
+            </a>
+            <nav class="collapse position-absolute navbar navbar-vertical navbar-light align-items-start p-0 bg-light"
+                 id="navbar-vertical" style="width: calc(100% - 30px); z-index: 999;">
+                <div class="navbar-nav w-100">
+                    <a th:each="category : ${categories}"
+                       th:href="@{'/category/' + ${category.id}}"
+                       class="nav-item nav-link"
+                       th:text="${category.name}">Category</a>
+                </div>
+            </nav>
+        </div>
+
+        <div class="col-lg-9">
+            <nav class="navbar navbar-expand-lg pastel-navbar py-3 py-lg-0 px-0">
+                <a href="/" class="text-decoration-none d-block d-lg-none">
+                    <span class="h1 text-uppercase logo-text">OcSen Shop</span>
+                </a>
+                <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
+                    <div class="navbar-nav mr-auto py-0">
+                        <a href="/" class="nav-item nav-link">Trang chủ</a>
+                        <a href="/shop" class="nav-item nav-link">Cửa hàng</a>
+                        <a href="/search" class="nav-item nav-link">Tìm kiếm</a>
+                        <a href="/contact" class="nav-item nav-link">Liên hệ</a>
+                    </div>
+                    <div class="navbar-nav ml-auto py-0 d-none d-lg-flex">
+                        <a href="/profile" class="btn px-0 mr-3" title="Tài khoản của tôi">
+                            <i class="fas fa-user text-pink"></i>
+                        </a>
+                        <a href="/cart" class="btn px-0 ml-3" title="Giỏ hàng">
+                            <i class="fas fa-shopping-cart text-pink"></i>
+                            <span class="badge badge-pink">0</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+</div>
+<!-- Navbar End -->
+
+<!-- Breadcrumb Start -->
+<div class="container-fluid">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <nav class="breadcrumb bg-light mb-30">
+                <a class="breadcrumb-item text-dark" href="/">Trang chủ</a>
+                <span class="breadcrumb-item active">Tài khoản cá nhân</span>
+            </nav>
+        </div>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+
+<!-- Profile Hero -->
+<div class="profile-hero">
+    <div class="container">
+        <div class="row px-xl-5">
+            <div class="col-12 text-center">
+                <h1 class="display-4 mb-3">
+                    <i class="fas fa-user-circle mr-3"></i>Tài khoản cá nhân
+                </h1>
+                <p class="lead mb-0">Quản lý thông tin và cài đặt tài khoản của bạn</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Content -->
+<div class="container-fluid py-4">
+    <div class="row px-xl-5">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <!-- User Info Card -->
+            <div class="profile-card text-center">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h4 id="userName">Đang tải...</h4>
+                <p class="text-muted mb-0" id="userEmail">user@example.com</p>
+                <small class="text-muted" id="userRole">Thành viên</small>
+            </div>
+
+            <!-- Stats -->
+            <div class="row">
+                <div class="col-6">
+                    <div class="stats-card">
+                        <div class="stats-number">0</div>
+                        <div>Đơn hàng</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stats-card">
+                        <div class="stats-number">0</div>
+                        <div>Yêu thích</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Navigation Tabs -->
+            <div class="profile-nav">
+                <ul class="nav nav-pills" id="profileTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="info-tab" data-toggle="pill" href="#info" role="tab">
+                            <i class="fas fa-user mr-2"></i>Thông tin cá nhân
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="password-tab" data-toggle="pill" href="#password" role="tab">
+                            <i class="fas fa-lock mr-2"></i>Đổi mật khẩu
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="orders-tab" data-toggle="pill" href="#orders" role="tab">
+                            <i class="fas fa-shopping-bag mr-2"></i>Đơn hàng
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="profileTabContent">
+                <!-- Personal Info Tab -->
+                <div class="tab-pane fade show active" id="info" role="tabpanel">
+                    <div class="profile-card">
+                        <h4 class="mb-4">
+                            <i class="fas fa-edit mr-2"></i>Cập nhật thông tin cá nhân
+                        </h4>
+
+                        <!-- Alert Messages -->
+                        <div id="updateAlert" class="alert alert-custom d-none"></div>
+
+                        <form id="updateProfileForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="profileName" class="form-label">Họ và tên *</label>
+                                    <input type="text" class="form-control" id="profileName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="profileEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="profileEmail" readonly>
+                                    <small class="text-muted">Email không thể thay đổi</small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="profilePhone" class="form-label">Số điện thoại</label>
+                                    <input type="tel" class="form-control" id="profilePhone"
+                                           pattern="[0-9]{10,11}" placeholder="0123456789">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="profileUsername" class="form-label">Tên đăng nhập</label>
+                                    <input type="text" class="form-control" id="profileUsername" readonly>
+                                    <small class="text-muted">Tên đăng nhập không thể thay đổi</small>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="profileAddress" class="form-label">Địa chỉ</label>
+                                <textarea class="form-control" id="profileAddress" rows="3"
+                                          placeholder="Nhập địa chỉ của bạn..."></textarea>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-profile btn-lg">
+                                    <i class="fas fa-save mr-2"></i>Cập nhật thông tin
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Change Password Tab -->
+                <div class="tab-pane fade" id="password" role="tabpanel">
+                    <div class="profile-card">
+                        <h4 class="mb-4">
+                            <i class="fas fa-key mr-2"></i>Đổi mật khẩu
+                        </h4>
+
+                        <!-- Alert Messages -->
+                        <div id="passwordAlert" class="alert alert-custom d-none"></div>
+
+                        <form id="changePasswordForm">
+                            <div class="mb-3">
+                                <label for="currentPassword" class="form-label">Mật khẩu hiện tại *</label>
+                                <input type="password" class="form-control" id="currentPassword" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="newPassword" class="form-label">Mật khẩu mới *</label>
+                                <input type="password" class="form-control" id="newPassword"
+                                       minlength="6" required>
+                                <small class="text-muted">Mật khẩu phải có ít nhất 6 ký tự</small>
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label">Xác nhận mật khẩu mới *</label>
+                                <input type="password" class="form-control" id="confirmPassword" required>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-profile btn-lg">
+                                    <i class="fas fa-lock mr-2"></i>Đổi mật khẩu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Orders Tab -->
+                <div class="tab-pane fade" id="orders" role="tabpanel">
+                    <div class="profile-card">
+                        <h4 class="mb-4">
+                            <i class="fas fa-history mr-2"></i>Lịch sử đơn hàng
+                        </h4>
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                            <h5>Chưa có đơn hàng nào</h5>
+                            <p class="text-muted">Bạn chưa có đơn hàng nào. Hãy bắt đầu mua sắm!</p>
+                            <a href="/shop" class="btn btn-profile">
+                                <i class="fas fa-shopping-cart mr-2"></i>Mua sắm ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Start -->
+<div class="container-fluid bg-dark text-secondary mt-5 pt-5">
+    <div class="row px-xl-5 pt-5">
+        <div class="col-lg-4 col-md-12 mb-5 pr-3 pr-xl-5">
+            <h5 class="text-secondary text-uppercase mb-4">OcSen Shop</h5>
+            <p class="mb-4">Cửa hàng đồ lưu niệm và quà tặng độc đáo, mang đậm văn hóa Việt Nam. Chúng tôi cam kết mang đến những sản phẩm chất lượng cao với giá cả hợp lý.</p>
+            <p class="mb-2"><i class="fa fa-map-marker-alt text-primary mr-3"></i>250 Chùa Láng, Đống Đa, Hà Nội</p>
+            <p class="mb-2"><i class="fa fa-envelope text-primary mr-3"></i>info@ocsenshop.com</p>
+            <p class="mb-0"><i class="fa fa-phone-alt text-primary mr-3"></i>+84 123 456 789</p>
+        </div>
+        <div class="col-lg-8 col-md-12">
+            <div class="row">
+                <div class="col-md-4 mb-5">
+                    <h5 class="text-secondary text-uppercase mb-4">Liên kết nhanh</h5>
+                    <div class="d-flex flex-column justify-content-start">
+                        <a class="text-secondary mb-2" href="/"><i class="fa fa-angle-right mr-2"></i>Trang chủ</a>
+                        <a class="text-secondary mb-2" href="/shop"><i class="fa fa-angle-right mr-2"></i>Cửa hàng</a>
+                        <a class="text-secondary mb-2" href="/search"><i class="fa fa-angle-right mr-2"></i>Tìm kiếm</a>
+                        <a class="text-secondary mb-2" href="/cart"><i class="fa fa-angle-right mr-2"></i>Giỏ hàng</a>
+                        <a class="text-secondary" href="/contact"><i class="fa fa-angle-right mr-2"></i>Liên hệ</a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-5">
+                    <h5 class="text-secondary text-uppercase mb-4">Tài khoản</h5>
+                    <div class="d-flex flex-column justify-content-start">
+                        <a class="text-secondary mb-2" href="/profile"><i class="fa fa-angle-right mr-2"></i>Tài khoản của tôi</a>
+                        <a class="text-secondary mb-2" href="#"><i class="fa fa-angle-right mr-2"></i>Đơn hàng của tôi</a>
+                        <a class="text-secondary mb-2" href="#"><i class="fa fa-angle-right mr-2"></i>Yêu thích</a>
+                        <a class="text-secondary" href="#"><i class="fa fa-angle-right mr-2"></i>Đăng xuất</a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-5">
+                    <h5 class="text-secondary text-uppercase mb-4">Theo dõi chúng tôi</h5>
+                    <p>Nhận thông tin mới nhất về sản phẩm và khuyến mãi</p>
+                    <form action="">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Email của bạn">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary">Đăng ký</button>
+                            </div>
+                        </div>
+                    </form>
+                    <h6 class="text-secondary text-uppercase mt-4 mb-3">Mạng xã hội</h6>
+                    <div class="d-flex">
+                        <a class="btn btn-primary btn-square mr-2" href="https://facebook.com/ocsenshop" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a class="btn btn-primary btn-square mr-2" href="https://instagram.com/ocsenshop" target="_blank">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a class="btn btn-primary btn-square mr-2" href="https://zalo.me/ocsenshop" target="_blank">
+                            <i class="fas fa-comment-dots"></i>
+                        </a>
+                        <a class="btn btn-primary btn-square" href="https://youtube.com/ocsenshop" target="_blank">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row border-top mx-xl-5 py-4" style="border-color: rgba(256, 256, 256, .1) !important;">
+        <div class="col-md-6 px-xl-0">
+            <p class="mb-md-0 text-center text-md-left text-secondary">
+                &copy; <a class="text-primary" href="#">OcSen Shop</a>. All Rights Reserved.
+            </p>
+        </div>
+        <div class="col-md-6 px-xl-0 text-center text-md-right">
+            <img class="img-fluid" src="/img/payments.png" alt="Payment Methods">
+        </div>
+    </div>
+</div>
+<!-- Footer End -->
+
+<!-- Back to Top -->
+<a href="#" class="btn btn-primary back-to-top"><i class="fa fa-angle-double-up"></i></a>
+
+<!-- JavaScript Libraries -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/lib/easing/easing.min.js}"></script>
+<script th:src="@{/lib/owlcarousel/owl.carousel.min.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const userId = /*[[${userId}]]*/ 1;
+    let currentUser = null;
+
+    $(document).ready(function() {
+        // Load user profile
+        loadUserProfile();
+
+        // Back to top button
+        $('.back-to-top').click(function(e) {
+            e.preventDefault();
+            $('html, body').animate({scrollTop: 0}, 800);
+        });
+
+        // Show/hide back to top
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 100) {
+                $('.back-to-top').fadeIn();
+            } else {
+                $('.back-to-top').fadeOut();
+            }
+        });
+
+        // Update profile form
+        $('#updateProfileForm').on('submit', function(e) {
+            e.preventDefault();
+            updateProfile();
+        });
+
+        // Change password form
+        $('#changePasswordForm').on('submit', function(e) {
+            e.preventDefault();
+            changePassword();
+        });
+
+        // Password confirmation validation
+        $('#confirmPassword').on('input', function() {
+            const newPassword = $('#newPassword').val();
+            const confirmPassword = $(this).val();
+
+            if (newPassword !== confirmPassword) {
+                this.setCustomValidity('Mật khẩu xác nhận không khớp');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    });
+
+    // Load user profile
+    function loadUserProfile() {
+        $.ajax({
+            url: `http://localhost:8080/api/profile/${userId}`,
+            method: 'GET',
+            success: function(response) {
+                if (response.status === 200 && response.data) {
+                    currentUser = response.data;
+                    populateUserInfo(response.data);
+                } else {
+                    showAlert('updateAlert', 'danger', 'Không thể tải thông tin người dùng');
+                }
+            },
+            error: function(xhr) {
+                console.error('Error loading profile:', xhr);
+                showAlert('updateAlert', 'danger', 'Lỗi khi tải thông tin người dùng');
+            }
+        });
+    }
+
+    // Populate user info
+    function populateUserInfo(user) {
+        $('#userName').text(user.name || 'Chưa cập nhật');
+        $('#userEmail').text(user.email);
+        $('#userRole').text(user.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên');
+
+        // Populate form
+        $('#profileName').val(user.name || '');
+        $('#profileEmail').val(user.email);
+        $('#profilePhone').val(user.phone || '');
+        $('#profileUsername').val(user.username);
+        $('#profileAddress').val(user.address || '');
+    }
+
+    // Update profile
+    function updateProfile() {
+        const updateData = {
+            name: $('#profileName').val(),
+            phone: $('#profilePhone').val(),
+            address: $('#profileAddress').val()
+        };
+
+        $.ajax({
+            url: `http://localhost:8080/api/profile/${userId}`,
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify(updateData),
+            success: function(response) {
+                if (response.status === 200) {
+                    showAlert('updateAlert', 'success', 'Cập nhật thông tin thành công!');
+                    currentUser = response.data;
+                    populateUserInfo(response.data);
+                } else {
+                    showAlert('updateAlert', 'danger', response.message || 'Cập nhật thất bại');
+                }
+            },
+            error: function(xhr) {
+                console.error('Error updating profile:', xhr);
+                const errorMsg = xhr.responseJSON?.message || 'Lỗi khi cập nhật thông tin';
+                showAlert('updateAlert', 'danger', errorMsg);
+            }
+        });
+    }
+
+    // Change password
+    function changePassword() {
+        const passwordData = {
+            currentPassword: $('#currentPassword').val(),
+            newPassword: $('#newPassword').val(),
+            confirmPassword: $('#confirmPassword').val()
+        };
+
+        if (passwordData.newPassword !== passwordData.confirmPassword) {
+            showAlert('passwordAlert', 'danger', 'Mật khẩu mới và xác nhận mật khẩu không khớp');
+            return;
+        }
+
+        $.ajax({
+            url: `http://localhost:8080/api/profile/${userId}/change-password`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(passwordData),
+            success: function(response) {
+                if (response.status === 200) {
+                    showAlert('passwordAlert', 'success', 'Đổi mật khẩu thành công!');
+                    $('#changePasswordForm')[0].reset();
+                } else {
+                    showAlert('passwordAlert', 'danger', response.message || 'Đổi mật khẩu thất bại');
+                }
+            },
+            error: function(xhr) {
+                console.error('Error changing password:', xhr);
+                const errorMsg = xhr.responseJSON?.message || 'Lỗi khi đổi mật khẩu';
+                showAlert('passwordAlert', 'danger', errorMsg);
+            }
+        });
+    }
+
+    // Show alert
+    function showAlert(alertId, type, message) {
+        const alertElement = $('#' + alertId);
+        alertElement.removeClass('d-none alert-success-custom alert-danger-custom');
+        alertElement.addClass('alert-' + type + '-custom');
+        alertElement.html('<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-triangle') + ' mr-2"></i>' + message);
+
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+            alertElement.addClass('d-none');
+        }, 5000);
+    }
+    /*]]>*/
+</script>
+</body>
+</html>

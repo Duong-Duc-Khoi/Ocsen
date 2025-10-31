@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Staff Chat</title>
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #ffe6eb, #fff7f9);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-layout {
+            display: flex;
+            width: 85%;
+            height: 85vh;
+            background: #ffffffcc;
+            border: 2px solid #ffc6d0;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(255, 140, 160, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(6px);
+        }
+
+        /* Sidebar khách */
+        .chat-sidebar {
+            width: 30%;
+            background: #fff0f3;
+            border-right: 2px solid #ffd2de;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            text-align: center;
+            color: #ff5c8d;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .customer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: #ffe6eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .customer-item:hover, .customer-item.active {
+            background: #ffb6c1;
+            color: white;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #ff5c8d;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            color: #ff1a6b;
+        }
+
+        /* Main chat */
+        .chat-main {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #ff5c8d;
+            margin-bottom: 6px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            background: #fff8fa;
+            border-radius: 12px;
+            padding: 10px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 5px rgba(255, 192, 203, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 12px;
+            max-width: 75%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .from-user {
+            background-color: #ffb6c1;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .from-staff {
+            background-color: #ffdce5;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-input {
+            display: flex;
+            margin-top: 8px;
+            gap: 6px;
+        }
+
+        input {
+            flex: 1;
+            border: 1px solid #ffc6d0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            border-color: #ff8fb2;
+            box-shadow: 0 0 6px rgba(255, 143, 178, 0.3);
+        }
+
+        button {
+            background-color: #ff8fb2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #ff5c8d;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-layout">
+    <!-- Sidebar -->
+    <div class="chat-sidebar" id="customerList">
+        <div class="sidebar-title">👥 Khách hàng đang chat</div>
+    </div>
+
+    <!-- Chat chính -->
+    <div class="chat-main">
+        <div class="chat-header">
+            <span id="chatHeaderTitle">Chưa chọn khách hàng</span>
+            <button id="endChatBtn" disabled>🛑 Kết thúc tư vấn</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-input">
+            <input id="replyInput" placeholder="Nhập tin nhắn...">
+            <button id="replyBtn">Gửi</button>
+        </div>
+    </div>
+</div>
+
+<!-- SockJS + STOMP -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script>
+    const userId = 'staff';
+    const socket = new SockJS('http://localhost:8080/ws-chat');
+    const stompClient = Stomp.over(socket);
+    stompClient.debug = null;
+
+    let chats = JSON.parse(localStorage.getItem('chatHistory') || '{}');
+    let customerNames = {}; // map senderId -> displayName
+    let currentCustomer = null;
+
+    // DOM
+    const chatList = document.getElementById('customerList');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatHeader = document.getElementById('chatHeaderTitle');
+    const endChatBtn = document.getElementById('endChatBtn');
+
+    // === WebSocket Connection ===
+    stompClient.connect({}, function (frame) {
+        console.log('Connected: ' + frame);
+        stompClient.subscribe('/topic/chat/' + userId, function (msg) {
+            const message = JSON.parse(msg.body);
+            const sender = message.senderId;
+            console.log(message)
+            const senderName = message.senderName || sender;
+            customerNames[sender] = senderName;
+            if (!chats[sender]) chats[sender] = [];
+            chats[sender].push({from: 'user', content: message.content, senderName: senderName});
+
+            localStorage.setItem('chatHistory', JSON.stringify(chats));
+
+            if (!document.getElementById(sender)) addCustomerToList(sender);
+            if (currentCustomer === sender) appendMessage(message.content, 'user');
+        });
+    });
+
+    // Add customer vào danh sách
+    function addCustomerToList(id) {
+        const div = document.createElement('div');
+        div.classList.add('customer-item');
+        div.id = id;
+
+        const displayName = customerNames[id] || id;
+
+        div.innerHTML = `<span>${displayName}</span>
+                     <button class="delete-btn" onclick="deleteChat(event, '${id}')">🗑️</button>`;
+        div.onclick = (e) => {
+            if (e.target.tagName === 'BUTTON') return;
+            switchChat(id);
+        };
+        chatList.appendChild(div);
+    }
+
+    // Chuyển chat
+    function switchChat(customerId) {
+        currentCustomer = customerId;
+        const displayName = customerNames[customerId] || customerId;
+        chatHeader.textContent = "💬 Chat với " + displayName;
+
+        document.querySelectorAll('.customer-item').forEach(el => el.classList.remove('active'));
+        document.getElementById(customerId).classList.add('active');
+        endChatBtn.disabled = false;
+        renderChat(customerId);
+    }
+
+    // Render chat hiện tại
+    function renderChat(customerId) {
+        chatMessages.innerHTML = '';
+        if (!chats[customerId]) return;
+        chats[customerId].forEach(msg => appendMessage(msg.content, msg.from));
+    }
+
+    // Append message
+    function appendMessage(content, type) {
+        const msg = document.createElement('div');
+        msg.classList.add('message', type === 'user' ? 'from-user' : 'from-staff');
+        msg.textContent = content;
+        chatMessages.appendChild(msg);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Gửi reply từ staff
+    document.getElementById('replyBtn').onclick = function () {
+        const content = document.getElementById('replyInput').value.trim();
+        if (!currentCustomer || !content) return;
+
+        stompClient.send("/app/chat", {}, JSON.stringify({
+            senderId: userId,
+            senderName: "Staff",
+            receiverId: currentCustomer,
+            content: content,
+            timestamp: Date.now()
+        }));
+
+        if (!chats[currentCustomer]) chats[currentCustomer] = [];
+        chats[currentCustomer].push({from: 'staff', content});
+
+        appendMessage(content, 'staff');
+        localStorage.setItem('chatHistory', JSON.stringify(chats));
+        document.getElementById('replyInput').value = '';
+    };
+
+    // Kết thúc chat
+    endChatBtn.onclick = function () {
+        if (!currentCustomer) return;
+        if (confirm("Kết thúc tư vấn với " + customerNames[currentCustomer] || currentCustomer + "?")) {
+            stompClient.send("/app/chat", {}, JSON.stringify({
+                senderId: "staff",
+                receiverId: currentCustomer,
+                content: "__end_chat__",
+                timestamp: Date.now()
+            }));
+        }
+    };
+
+    // Xóa chat
+    function deleteChat(event, customerId) {
+        event.stopPropagation();
+        if (confirm("Xóa đoạn chat với " + (customerNames[customerId] || customerId) + "?")) {
+            delete chats[customerId];
+            localStorage.setItem('chatHistory', JSON.stringify(chats));
+            renderCustomerList();
+            if (currentCustomer === customerId) {
+                chatMessages.innerHTML = '';
+                chatHeader.textContent = "Chưa chọn khách hàng";
+                endChatBtn.disabled = true;
+                currentCustomer = null;
+            }
+        }
+    }
+
+    // Render danh sách khách hàng
+    function renderCustomerList() {
+        document.querySelectorAll('.customer-item').forEach(e => e.remove());
+        Object.keys(chats).forEach(cid => addCustomerToList(cid));
+    }
+
+    renderCustomerList();
+</script>
+
+</body>
+</html>
